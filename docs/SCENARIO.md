@@ -20,3 +20,10 @@
 | 14 | `replay-reading-trace` | `changed`、`outcome` |
 | 15 | `resolve-repair-case` | `status`、`report` |
 | 16 | `review-reading-trace` | `review_sequence` |
+
+盲评底稿与公报另有可重放样例 `fixtures/north-kiln-blind.json`
+（`python3 -m service demo --scenario fixtures/north-kiln-blind.json`）。两版都命中
+`white pepper` 的两张词卡；第二版换过复核动作，因此 `compare-lookup-window`
+在显示张数限为一时仍报出 `revised`。随后开底稿（`total_count=2`、
+`changed_share=[1,2]`），圈出两张卡，两稿各交一栏并各要求至少一栏，出刊时两栏
+都给确数；`read-blind-bulletin` 凭期号回读卡号范围与留白。

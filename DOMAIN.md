@@ -16,3 +16,37 @@
 - 相同缺陷配了相互竞争的复核动作时仍报告冲突。
 - 规范化保留多词边界，防止使用子字符串命中。
 - 预览只依据可接纳的来源修订，过期修订不清除已有问题。
+
+## 盲评底稿与公报
+
+编务要先开一份盲评底稿（`open-proof-sheet`），指定两个代次与查词条件。
+两版都命中的词卡各占底稿的一份，核的是缺陷（`meaning`）或复核动作
+（`action`）有没有换过。底稿在开会时冻结；`total_count`、`changed_count`、
+`changed_share` 与卡号清单不随显示张数（`limit`）、温标（1050 ℃ 与 1922 ℉
+等价）、或换班后重读而改变。`read-proof-sheet` 可凭编号或同一组条件回读。
+40 次重读（两名编务各 20 次）的 P95 在 80 ms 以内。
+
+`open-blind-round` 从底稿圈出待盲评的卡号（至多 12 张），同一轮内圈定集合
+不变，改圈即 409 `round_conflict`。`publish-blind-bulletin` 每次送刊接收两边
+各一组栏目：窑工（`kiln`，按工序）与校对（`proof`，按词族），每栏写明包含
+哪些卡，两方各报最少要登几栏。一张卡可以出现在多栏。
+
+- 两方底数都满足才出刊，否则退稿（`status=rejected`，`reason=minimums`），
+  且不落库；退稿不占用以后能登的栏目。
+- 出刊时选中的栏给精确改动张数，其余留白（`value=null`、`blank=true`）；
+  `counts` 按方给出刊出的栏数。
+- 在满足底数后，先多登窑工栏，再多登校对栏；同分按栏名稳定排序。被支配的
+  排法不会出刊。
+- 隐私约束：读者知道每栏有哪些卡、每张卡只有改过或没改过两种情形。结合
+  本轮历次公报已登的数字，每张盲评卡都必须仍能取到两种值；会使某张卡被
+  唯一确定的排法直接退稿（`reason=privacy`）。例如甲是盲评卡，甲乙共改一张
+  已登一期，则再登「乙」或「甲」都会揭开甲的答案，都会被拒。
+- 两份稿并发送刊（`issues` 列表）：本批各期与历史各期一起校验，任一期不安全
+  则整批退稿，已算出安全排法的早先各期也不出刊。
+
+`read-blind-bulletin` 凭期号回读当期刊出的栏名、卡号范围、确数与留白；同一
+期号同载荷重试返回同一快照并标 `replayed=true`，异载荷返回 409
+`issue_conflict`。`list-blind-bulletins` 按期号列出本轮已出各期。端到端流程见
+`fixtures/north-kiln-blind.json`（`python3 -m service demo --scenario
+fixtures/north-kiln-blind.json`），回归见 `tests/test_blind.py`。
+

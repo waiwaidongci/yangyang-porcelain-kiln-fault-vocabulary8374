@@ -1,5 +1,5 @@
 """Expose publication, integrity checking, and contextual reading-room actions."""
-from . import intake, locator, projection, semantics, verify
+from . import blind, intake, locator, projection, semantics, verify
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     projection.setup(db)
     verify.setup(db)
     locator.setup(db)
+    blind.setup(db)
 
 
 ACTIONS = {
@@ -37,6 +38,24 @@ ACTIONS = {
     'open-repair-case': verify.open_case,
     'resolve-repair-case': verify.finish_case,
     'track-recurring-findings': verify.recurring_issues,
+    'open-proof-sheet': blind.open_sheet,
+    'read-proof-sheet': blind.read_sheet,
+    'open-blind-round': blind.open_round,
+    'read-blind-round': blind.read_round,
+    'publish-blind-bulletin': blind.publish,
+    'read-blind-bulletin': blind.read_issue,
+    'list-blind-bulletins': blind.list_issues,
 }
+
+# Aliases used by the editorial desk, the kiln crew and the proofreaders.
+ACTIONS.update({
+    'open-draft-sheet': blind.open_sheet,
+    'open-proof-draft': blind.open_sheet,
+    'read-draft-sheet': blind.read_sheet,
+    'open-blind-draft': blind.open_round,
+    'read-blind-draft': blind.read_round,
+    'issue-blind-bulletin': blind.publish,
+    'get-blind-bulletin': blind.read_issue,
+})
 
 REPLAY_ACTIONS = set()

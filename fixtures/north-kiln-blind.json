@@ -1,0 +1,185 @@
+[
+  {
+    "action": "stage-kiln-fault-sheet",
+    "data": {
+      "edition": "blind-old",
+      "source": "North kiln tray terminology sheets",
+      "entries": [
+        {
+          "id": "soak-pinholes",
+          "revision": 1,
+          "scope": "outbuilding-kiln",
+          "term": "white pepper",
+          "phase": "soak",
+          "atmosphere": "oxidation",
+          "first_c": "950",
+          "last_c": "1100",
+          "action": "inspect-hold-profile",
+          "meaning": "pinhole",
+          "reference": "North kiln slab 31"
+        },
+        {
+          "id": "soak-specks",
+          "revision": 1,
+          "scope": "outbuilding-kiln",
+          "term": "white pepper",
+          "phase": "soak",
+          "atmosphere": "oxidation",
+          "first_c": "1020",
+          "last_c": "1210",
+          "action": "inspect-clay-preparation",
+          "meaning": "speck",
+          "reference": "North kiln slab 42"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 2,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "publish-kiln-vocabulary",
+    "data": {
+      "edition": "blind-old",
+      "expected_generation": 0
+    },
+    "expect": {
+      "generation": 1,
+      "applied": 2
+    }
+  },
+  {
+    "action": "stage-kiln-fault-sheet",
+    "data": {
+      "edition": "blind-new",
+      "source": "North kiln tray terminology sheets revised review action",
+      "entries": [
+        {
+          "id": "soak-specks",
+          "revision": 2,
+          "scope": "outbuilding-kiln",
+          "term": "white pepper",
+          "phase": "soak",
+          "atmosphere": "oxidation",
+          "first_c": "1020",
+          "last_c": "1210",
+          "action": "inspect-bisque-stack",
+          "meaning": "speck",
+          "reference": "North kiln slab 42"
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 1,
+      "rejected": 0
+    }
+  },
+  {
+    "action": "publish-kiln-vocabulary",
+    "data": {
+      "edition": "blind-new",
+      "expected_generation": 1
+    },
+    "expect": {
+      "generation": 2,
+      "applied": 1
+    }
+  },
+  {
+    "action": "compare-lookup-window",
+    "data": {
+      "query": {
+        "scope": "outbuilding-kiln",
+        "term": "white pepper",
+        "phase": "soak",
+        "atmosphere": "oxidation",
+        "temperature": "1050",
+        "limit": 1
+      },
+      "from_generation": 1,
+      "to_generation": 2
+    },
+    "expect": {
+      "revised": [
+        "soak-specks"
+      ],
+      "removed": []
+    }
+  },
+  {
+    "action": "open-proof-sheet",
+    "data": {
+      "sheet": "north-blind",
+      "from_generation": 1,
+      "to_generation": 2,
+      "query": {
+        "scope": "outbuilding-kiln",
+        "term": "white pepper",
+        "phase": "soak",
+        "atmosphere": "oxidation",
+        "temperature": "1050"
+      }
+    },
+    "expect": {
+      "total_count": 2,
+      "changed_count": 1,
+      "changed_share": [1, 2]
+    }
+  },
+  {
+    "action": "open-blind-round",
+    "data": {
+      "round": "north-round",
+      "sheet": "north-blind",
+      "cards": ["soak-pinholes", "soak-specks"]
+    },
+    "expect": {
+      "card_count": 2
+    }
+  },
+  {
+    "action": "publish-blind-bulletin",
+    "data": {
+      "round": "north-round",
+      "issue_no": "north-issue-1",
+      "submissions": [
+        {
+          "party": "kiln",
+          "minimum": 1,
+          "columns": [
+            {
+              "id": "soak",
+              "cards": ["soak-pinholes", "soak-specks"]
+            }
+          ]
+        },
+        {
+          "party": "proof",
+          "minimum": 1,
+          "columns": [
+            {
+              "id": "speck-family",
+              "cards": ["soak-pinholes", "soak-specks"]
+            }
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "status": "published",
+      "printed_columns": ["soak", "speck-family"],
+      "blank_columns": []
+    }
+  },
+  {
+    "action": "read-blind-bulletin",
+    "data": {
+      "issue_no": "north-issue-1"
+    },
+    "expect": {
+      "card_range": ["soak-pinholes", "soak-specks"],
+      "status": "published"
+    }
+  }
+]

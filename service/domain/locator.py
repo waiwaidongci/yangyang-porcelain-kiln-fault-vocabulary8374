@@ -19,15 +19,27 @@ def setup(db):
     ) WITHOUT ROWID''')
 
 
-def search(db, data, snapshot=None):
+def search(db, data, snapshot=None, complete=False):
+    """Read the candidates one version exposes.
+
+    ``complete`` keeps every matching card.  Version comparison must never be
+    limited by a display cap: dropping a card before the comparison reports a
+    real rewrite as "unchanged" whenever the changed card sorts past the cap.
+    """
     prepared = semantics.query(data)
     scope = semantics.scope(prepared)
     number = projection.generation(db, data.get('generation')) if snapshot is None else snapshot
     evidence = projection.view(db, number, scope)
     response = semantics.search(evidence, prepared)
-    limit = intake.integer(data.get('limit', 12), 'limit', 1, 30)
+    if complete:
+        # Comparing two versions must see every card; a display cap would hide
+        # a rewrite whose card sorts past the page.
+        limit = None
+    else:
+        limit = intake.integer(data.get('limit', 12), 'limit', 1, 30)
     match_count = len(response['matches'])
-    response['matches'] = response['matches'][:limit]
+    if limit is not None:
+        response['matches'] = response['matches'][:limit]
     response['match_ids'] = [item['id'] for item in response['matches']]
     return {'generation': number, 'scope': scope, 'match_count': match_count, **response}
 
@@ -126,8 +138,10 @@ def lookup_window(db, data):
     right = projection.generation(db, data.get('to_generation'))
     if left > right:
         raise ValueError('from_generation must not be later than to_generation')
-    before = search(db, request, snapshot=left)
-    after = search(db, request, snapshot=right)
+    # Compare the full hit lists, not the display page: a changed card that
+    # sorts past the page cap still has to count as a change.
+    before = search(db, request, snapshot=left, complete=True)
+    after = search(db, request, snapshot=right, complete=True)
     return {'scope': before['scope'], 'from_generation': left, 'to_generation': right,
             'before_outcome': before['outcome'], 'after_outcome': after['outcome'], **diff(before, after)}
 
